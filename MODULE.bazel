@@ -1,0 +1,60 @@
+"""The weather (plugin 5): the process, its view, Nina's part and their tests. For an image: CMakeLists.txt."""
+
+module(name = "weather", version = "0.1.0")
+
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "rules_pkg", version = "1.1.0")
+bazel_dep(name = "rules_python", version = "1.7.0")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+bazel_dep(name = "nlohmann_json", version = "3.12.0.bcr.1")  # reads the JSON of the weather service: header only, MIT
+
+# What all plugins share, the messages' generator, and the rig its tests run in: the plugin interface that this one is built for.
+bazel_dep(name = "ivx_hmi", version = "0.0.0")
+git_override(
+    module_name = "ivx_hmi",
+    commit = "0b737761af3d85dac9ca092bfaf82bc3811acf40",
+    remote = "https://github.com/ivx-dev/ivx-hmi.git",
+)
+
+# IVI Core links the screen's node (ivx-hmi's plugins/screen, a module of its own there): from the same commit.
+bazel_dep(name = "screen", version = "0.1.0")
+git_override(
+    module_name = "screen",
+    commit = "0b737761af3d85dac9ca092bfaf82bc3811acf40",
+    remote = "https://github.com/ivx-dev/ivx-hmi.git",
+    strip_prefix = "plugins/screen",
+)
+
+# Bazel ignores the overrides of a dependency: these are ivx-hmi's own at that commit, and move with it.
+bazel_dep(name = "ivx_toolchain", version = "0.1.0")
+git_override(
+    module_name = "ivx_toolchain",
+    commit = "29d0b25d94f96e5b856b62585579b271c996625a",
+    remote = "https://github.com/ivx-dev/ivx-toolchain.git",
+)
+
+hmi_deps = use_extension("@ivx_hmi//bazel:deps.bzl", "hmi_deps")
+use_repo(hmi_deps, "noble_grpc")
+
+register_toolchains("@ivx_toolchain//toolchain:all")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.10",
+)
+
+bazel_dep(name = "ivx", version = "0.0.0")
+git_override(
+    module_name = "ivx",
+    commit = "e76d60b0f1e4a48990f7248e6317884017e8c174",
+    remote = "https://github.com/ivx-dev/ivx.git",
+)
+
+bazel_dep(name = "pero_theia", version = "0.1.0")
+git_override(
+    module_name = "pero_theia",
+    commit = "6410273fb19c2f140de21694c91b2f0f65e8c5f3",
+    remote = "https://github.com/perotheia/theia.git",
+)

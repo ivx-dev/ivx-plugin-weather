@@ -1,0 +1,9 @@
+{
+  "package": "system.weather",
+  "nodes": {},
+  "aliases": {
+    "process": "weather_plugin",
+    "view": "weather_view",
+    "vehicle": "vehicle_observer"
+  }
+}

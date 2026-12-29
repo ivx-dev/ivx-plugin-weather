@@ -1,0 +1,2 @@
+# Bazel's own links in this folder hold its outputs, not sources: a glob of the views (BUILD.bazel) never reads them.
+ignore_directories(["bazel-*"])

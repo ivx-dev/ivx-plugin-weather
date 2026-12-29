@@ -1,0 +1,37 @@
+load("@ivx_hmi//tests/node-plugin:plugins.bzl", "node_plugin", "own_checks")
+load("@ivx_hmi//tests/theme:plugin_look.bzl", "plugin_look_test")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# Its own checks (own/weather.cpp, own/weather_nina.cpp), built as ivx-hmi builds its plugins' own, with the stand-in of
+# MET Norway's service.
+own_checks(
+    name = "own",
+    srcs = glob(["own/*.cpp"]),
+    fakes = ["//standin:FakeMet.h", "@ivx_hmi//plugins/common:net/Server.h"],
+)
+
+# The rig of ivx-hmi (tests/node-plugin): weather_test, the check that every plugin has, and weather_own_test, its own; by hand,
+# with Nina, weather_with_nina and weather_own_with_nina.
+node_plugin("weather", "Weather", nina = True, vehicle = True)
+
+# The car's palettes, as ivx-hmi's tests/theme holds its own plugins to them: no colour written in its views but those of look.allow,
+# none in its own pages, and web/live-look.js the one every plugin has.
+plugin_look_test(
+    name = "look_test",
+    allow = "look.allow",
+    plugin = "weather",
+    views = "//:view_files",
+)
+
+# Its plugin.yaml as ivx-hmi's protocol/plugin.schema.json and IVI Core's reader take it: one verdict from both.
+sh_test(
+    name = "schema_test",
+    size = "small",
+    srcs = ["@ivx_hmi//tests/plugin:run.sh"],
+    args = [
+        "$(rootpath @ivx_hmi//tests/protocol:native)",
+        "$(rootpath @ivx_hmi//protocol:plugin.schema.json)",
+        "$(rootpath //:plugin.yaml)",
+    ],
+    data = ["//:plugin.yaml", "@ivx_hmi//protocol:plugin.schema.json", "@ivx_hmi//tests/protocol:native"],
+)

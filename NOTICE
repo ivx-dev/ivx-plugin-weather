@@ -1,0 +1,14 @@
+ivx-plugin-weather
+Licensed under the Apache License 2.0 (LICENSE). Not affiliated with or endorsed by the Norwegian Meteorological Institute.
+
+It came from ivx-hmi's plugins/weather (github.com/ivx-dev/ivx-hmi, Apache-2.0), where its history before is.
+
+web/live/ is Nina Live's weather card and what it needs, from nina-kiosk (github.com/nina-ai-dev/nina-kiosk), Apache-2.0:
+web/NOTICE says which files, from which commit, and the one line changed.
+
+system/, apps/*/lib, apps/*/main, apps/*/library, proto/ and config/ are made by ivx-hmi's plugin generator and Theia's
+(github.com/ivx-dev/ivx-hmi, github.com/perotheia/theia), scripts/bazel and .bazelrc are ivx-hmi's: Apache-2.0.
+packaging/ and .github/workflows/release.yml are after ivx-skills' templates (github.com/ivx-dev/ivx-skills), Apache-2.0.
+nlohmann/json is linked in (MIT, Copyright (c) 2013-2025 Niels Lohmann).
+
+The forecast is MET Norway's (api.met.no), CC BY 4.0: the panel names it.

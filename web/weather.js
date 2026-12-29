@@ -55,11 +55,68 @@ globalThis.__ninaTransport = {
 
 // Live's card is as high as it likes, for a screen that stands upright; the car's is low. So the graphs get what the line on top and
 // the days leave, but never less than their labels need, nor more than Live's.
-const Live = {PA: 156, PB: 116, PC: 76}, Least = {PA: 66, PB: 60, PC: 24}, Rest = 34 + 74 + 3 * 6 + 14 + 2
+const Live = {PA: 156, PB: 116, PC: 76}, Least = {PA: 66, PB: 60, PC: 24}, Rest = 34 + 6 + 74 + 3 * 6 + 14 + 2     // 6: between the line on top and the graphs
 const low = () => innerHeight < Rest + 150 + 8     // a bench with a mouse has arrows under the card: what is between the graphs gives way, not their last line
 function heights() {
     const all = of => of.PA + of.PB + of.PC, share = Math.min(1, Math.max(0, (innerHeight - Rest - all(Least)) / (all(Live) - all(Least))))
     return {GAP: low() ? 5 : 6, ...Object.fromEntries(Object.keys(Live).map(k => [k, Math.round(Least[k] + share * (Live[k] - Least[k]))]))}
+}
+
+// The forecast stands on the page's own ground, the palette's, dark by night and light by day. Live draws with colours for a dark page:
+// those that are lost on a light one, or pale on both, are the palette's here. By what Live writes (live/nina-weather.js, `C`): an
+// attribute, a style, or a style's own words.
+const palette = new CSSStyleSheet()
+palette.replaceSync(`.wx { border-radius: 0 } .wx * { text-shadow: none } .now { margin-bottom: 6px } .now .big { font-weight: 400 }
+    .now .what span, .src { color: var(--ivx-muted); opacity: 1 } .msg, .legend { opacity: 1 } .legend { padding-top: 6px } .src { font-size: 11px }
+    svg text { font-size: 11px; fill: var(--ivx-muted) } text[style*="255, 255, 255, 0.55"] { fill: var(--ivx-muted) !important }
+    text[style*="243, 238, 232"], text[style*="236, 236, 236"] { fill: var(--ivx-text) !important } text[style*="127, 176, 255"] { fill: var(--ivx-link) !important }
+    tspan[style*="e0524a"] { fill: color-mix(in srgb, var(--ivx-red) 65%, var(--ivx-text)) !important } tspan[style*="4aa3df"] { fill: color-mix(in srgb, var(--ivx-blue) 65%, var(--ivx-text)) !important }
+    .ax text[style*="91, 143, 217"], .ax text[style*="61, 123, 224"] { fill: color-mix(in srgb, var(--ivx-blue) 65%, var(--ivx-text)) !important }
+    path[stroke$="ececec"], line[stroke$="fff"] { stroke: var(--ivx-text) } line[stroke*="(255"] { stroke: color-mix(in srgb, var(--ivx-muted) 30%, transparent) }
+    path[stroke$="7fb0ff"] { stroke: var(--ivx-link) } path[stroke$="a9b24c"] { stroke: var(--ivx-green) }
+    path[fill*="(210"] { fill: color-mix(in srgb, var(--ivx-muted) 26%, transparent) } rect[fill*="(0,0,0"] { fill: var(--night) }
+    rect[fill*="(22"] { fill: color-mix(in srgb, var(--ivx-bg) 38%, transparent) } rect[fill$="e8f1ff"][opacity="0.75"] { fill: var(--ivx-cyan) }
+    .wx :is(path[fill$="cfd3da"], path[fill$="c4c8cf"], path[fill$="aeb3bc"]) { fill: var(--cloud) } .wx g[stroke$="c4c8cf"] { stroke: var(--cloud) }
+    .wx path[fill$="d9dde8"] { fill: var(--moon) } .wx circle[fill$="e8f1ff"] { fill: var(--ivx-cyan) }
+    .legend span[style*="ececec"] { --c: var(--ivx-text) !important } .legend span[style*="c8ccd2"] { --c: var(--ivx-muted) !important }
+    .legend span[style*="e8f1ff"] { --c: var(--ivx-cyan) !important } .legend span[style*="a9b24c"] { --c: var(--ivx-green) !important }`)
+
+// No day is cut at the right: an hour gets as many pixels, near Live's four, as let what is seen first end with a day, or with the
+// forecast. And of what a day is too narrow for, the rain is written without the chance of it, or it is left out.
+function whole(card) {
+    const Day = 86400e3, Hour = 3600e3, Least = 3.5, Live = 4, Before = 40       // Live's draw() puts now so far from the left
+    const draw = card.draw
+    card.draw = () => {
+        const {hs} = card.data, width = card.root.querySelector(".scroll").clientWidth, begins = hs[0].ms, ends = hs.at(-1).ms + (hs.at(-1).h || 1) * Hour, now = Date.now()
+        const fits = end => {       // the pixels of an hour with which `end` is at the right edge
+            const from = width * Hour / (end - begins)
+            return (now - begins) / Hour * from > Before ? (width - Before) * Hour / (end - now) : from
+        }
+        const midnight = new Date(now).setHours(24, 0, 0, 0), all = [ends]
+        for (let i = 0; i < 12; ++i) {
+            const day = new Date(midnight)
+            day.setDate(day.getDate() + i)      // by the calendar: a day may have 23 hours
+            if (day < ends) all.push(day.getTime())
+        }
+        const good = all.map(fits).filter(each => each >= Least && Number.isFinite(each)).sort((a, b) => Math.abs(Math.log(a / Live)) - Math.abs(Math.log(b / Live)))
+        card.c.px_per_hour = width > 0 && good.length ? good[0] : Live
+        draw.call(card)
+        const svg = card.root.querySelector(".scroll svg"), wide = svg.width.baseVal.value
+        const edges = [0, ...[...svg.querySelectorAll('line[y1="0"]')].map(line => line.x1.baseVal.value), wide]
+        const beyond = text => {        // it is wider than its day
+            const {x, width} = text.getBBox(), middle = x + width / 2
+            return width > 0 && (x < Math.max(...edges.filter(at => at <= middle)) || x + width > Math.min(...edges.filter(at => at > middle)))
+        }
+        for (const text of svg.querySelectorAll('text[y="70"]')) if (beyond(text)) text.textContent = text.textContent.split(" · ")[0]
+        for (const text of svg.querySelectorAll('text[y="13"], text[y="27"], text[y="70"]')) if (beyond(text)) text.textContent = ""
+        // On this low card the graphs are near each other: of two numbers of an axis in one place the first is written.
+        for (const axis of card.root.querySelectorAll(".ax")) {
+            let last = -Infinity
+            for (const text of [...axis.querySelectorAll("text")].sort((a, b) => a.getAttribute("y") - b.getAttribute("y")))
+                if (text.getAttribute("y") - last < 11) text.textContent = ""
+                else last = +text.getAttribute("y")
+        }
+    }
 }
 
 let card = null    // Live's, while there is a forecast
@@ -86,7 +143,8 @@ async function graph() {
             .now .what { white-space: nowrap; overflow: hidden } .now .what :is(b, span) { overflow: hidden; text-overflow: ellipsis } .now .what b { font-size: 14px; line-height: 17px } .now .what span { display: block; line-height: 16px }
             @media (max-height: 299px) { .now { height: 30px } .now .ic svg { width: 30px; height: 30px } .now .big { font-size: 26px } .now .what b { line-height: 16px } .now .what span { line-height: 14px } }
             @media (max-width: 600px) { .now { padding-right: 56px } .now .big { width: 62px } :host([marked]) .now .what span { visibility: hidden } }`)
-        card.shadowRoot.adoptedStyleSheets = [...card.shadowRoot.adoptedStyleSheets, both]
+        card.shadowRoot.adoptedStyleSheets = [...card.shadowRoot.adoptedStyleSheets, both, palette]
+        whole(card)
         // Live's writes its labels anew at each step of a finger; here only when the finger is at another hour, for the engine
         // keeps what is thrown away (2 MiB a drag) until this page is ended for it.
         const point = card.point

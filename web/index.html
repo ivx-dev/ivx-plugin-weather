@@ -2,7 +2,10 @@
 <meta charset="utf-8">
 <title>Weather</title>
 <style>
-  body { margin: 0; color: var(--ivx-text); font: 15px/1.4 "Roboto Flex", sans-serif; text-shadow: 0 1px 2px var(--ivx-shadow); }
+  body { margin: 0; color: var(--ivx-text); font: 15px/1.4 "Roboto Flex", sans-serif; }
+  /* Of the graphs, in the palette of the mode: where it is night, a cloud, the moon. */
+  :root { --night: color-mix(in srgb, var(--ivx-text) 9%, transparent); --cloud: var(--ivx-text); --moon: color-mix(in srgb, var(--ivx-yellow) 50%, var(--ivx-text)); }
+  :root[data-mode=day] { --cloud: color-mix(in srgb, var(--ivx-muted) 65%, var(--ivx-bg)); }
   [hidden] { display: none !important; }
   p { margin: 0 0 10px; }
   #caution { position: absolute; z-index: 1; top: 12px; right: 68px; margin: 0; font-size: 12px; font-weight: 500; color: var(--ivx-warn); }

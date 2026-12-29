@@ -55,10 +55,24 @@ int main(int argc, char** argv) {
     CHECK(core->ask("size weather 940 323") == "ok");  // the room that the car has beside Nina's panel
     QTest::qWait(1000);
     CHECK(core->ask("grab weather forecast-car") == "ok");
+    // It stands on the page's ground, the palette's of the mode, with no picture behind it and no edge on its words. What is seen first ends with a day, or with the forecast: none is cut; and no words of a day leave it.
+    const QString in = "document.querySelector('nina-weather-card').shadowRoot.querySelector('%1')";
+    const auto whole = [&] {
+        return core->ask("page weather ((b, s) => { const end = b.scrollLeft + b.clientWidth, all = [...s.querySelectorAll('line[y1=\"0\"]')].map(l => l.x1.baseVal.value); return all.length > 1 && [...all, s.width.baseVal.value].some(x => Math.abs(x - end) < 2) &&"
+                         " [...s.querySelectorAll('text[y=\"13\"], text[y=\"27\"], text[y=\"70\"]')].every(t => { const r = t.getBBox(); return !r.width || (r.x >= 0 && all.every(x => x <= r.x || x >= r.x + r.width)) }) })(" + in.arg(".scroll") + ", " + in.arg(".scroll svg") + ")") == "true";
+    };
+    CHECK(whole());
+    for (const auto& [mode, words] : {std::pair("day", "rgb(7, 54, 66)|none"), std::pair("night", "rgb(147, 161, 161)|none")}) {
+        CHECK(core->ask(QString("mode ") + mode) == "ok" && Rig::wait([&] { return core->ask("page weather (s => s.color + '|' + s.textShadow)(getComputedStyle(" + in.arg(".now") + "))") == words; }));
+        for (const char* part : {".wx", ".chart", ".legend"}) CHECK(core->ask("page weather getComputedStyle(" + in.arg(part) + ").backgroundColor") == "rgba(0, 0, 0, 0)");
+        CHECK(core->ask(QString("grab weather forecast-car-") + mode) == "ok");
+    }
+    std::puts("PASS WE-02c the forecast stands on the page's own ground, in the ink of the mode; no day is cut at the right");
     // Beside the left pane, at half that width: its words are whole, the caution is under them, and neither is under the cross.
     CHECK(core->ask("size weather 437 323") == "ok");
     QTest::qWait(1000);
     CHECK(core->ask("grab weather forecast-beside") == "ok");
+    CHECK(whole());
     CHECK(core->ask("page weather (b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth - 50)(document.querySelector('nina-weather-card').shadowRoot.querySelector('.what b'))") == "true");
     CHECK(core->ask("page weather ((c, b) => c.scrollWidth <= c.clientWidth && c.getBoundingClientRect().right <= innerWidth - 50 && c.getBoundingClientRect().top >= b.getBoundingClientRect().bottom - 2 && Math.abs(c.getBoundingClientRect().left - b.getBoundingClientRect().left) < 2)(document.querySelector('#caution'), document.querySelector('nina-weather-card').shadowRoot.querySelector('.what b'))") == "true");
     CHECK(core->ask("page weather document.documentElement.scrollWidth <= innerWidth") == "true" && core->ask("size weather 800 500") == "ok");

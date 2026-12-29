@@ -1,6 +1,6 @@
 name: weather
 id: 5                  # ivx manifests/addresses.yaml
-version: 0.2.3
+version: 0.2.4
 category: services/information
 description: the forecast of the car's area
 avatar: avatar.webp
@@ -11,8 +11,6 @@ system:
 needs: [ivx-view/2, web-view/1]
 view:
   title: Weather
-  scene: weather
-  focus: 12% 18%
   library: libWeatherView.so
   web: true                # its panels are web/, a page (ivi-core/README.md)
   icon: weather

@@ -13,7 +13,7 @@ permissions:
 env:
   PLUGIN: weather
   NEEDS: ca-certificates                                    # it asks MET Norway over TLS
-  IVX_SDK_TAG: lock-5c74e3363155                            # a release of ivx-dev/ivx-sdk
+  IVX_SDK_TAG: lock-dc4026ec1efe                            # a release of ivx-dev/ivx-sdk
   IVX_HMI_COMMIT: 0b737761af3d85dac9ca092bfaf82bc3811acf40  # MODULE.bazel's: ivx-hmi has no tags
 jobs:
   release:
@@ -48,8 +48,8 @@ jobs:
                 "$PLUGIN" "$VERSION" "$arch" "$machine" "$NEEDS" "$PWD/out" \
                 -DIVX_WEATHER_CONTACT=https://github.com/ivx-dev/ivx-plugin-weather --check="$PWD/src/packaging/check-contact.sh"
           done <<'TARGETS'
-          emu agl-glibc-x86_64-ivx-sdk-corei7-64-qemux86-64-toolchain-22.0.1.sh b1fe47723dd47607c1cad17ca03b86592c53ad487645fc835aabec1188002d62 environment-setup-corei7-64-agl-linux corei7_64 x86_64
-          pi4 agl-glibc-x86_64-ivx-sdk-aarch64-raspberrypi4-64-toolchain-22.0.1.sh b81625bf77e732d504a7632f4699e7ed34107b54b204ff13fb96b7005b844440 environment-setup-aarch64-agl-linux aarch64 aarch64
+          emu agl-glibc-x86_64-ivx-sdk-corei7-64-qemux86-64-toolchain-22.0.1.sh 05b16893e6072767da29e031bdcc4162a40f15dd2a2237e186e9f00c35bb82ec environment-setup-corei7-64-agl-linux corei7_64 x86_64
+          pi4 agl-glibc-x86_64-ivx-sdk-aarch64-raspberrypi4-64-toolchain-22.0.1.sh 93f835daa826c4df3ac688ac2f48b6ddc96663cbe17a93fdcc1ad440e73e766e environment-setup-aarch64-agl-linux aarch64 aarch64
           TARGETS
           test "$(ls out/*.mender | wc -l)" = 2
       - name: the release

@@ -68,6 +68,17 @@ int main(int argc, char** argv) {
         CHECK(core->ask(QString("grab weather forecast-car-") + mode) == "ok");
     }
     std::puts("PASS WE-02c the forecast stands on the page's own ground, in the ink of the mode; no day is cut at the right");
+    // In the left window, where two fingers bring it: the same page, no day cut and nothing wider than that window.
+    CHECK(rig.show(weather, "pane") && core->ask("size weather 455 400") == "ok");
+    QTest::qWait(1000);
+    CHECK(whole() && core->ask("page weather document.documentElement.scrollWidth <= innerWidth") == "true");
+    for (const char* mode : {"day", "night"}) {
+        CHECK(core->ask(QString("mode ") + mode) == "ok");
+        QTest::qWait(500);
+        CHECK(core->ask(QString("grab weather forecast-pane-") + mode) == "ok");
+    }
+    CHECK(rig.show(weather, "full"));
+    std::puts("PASS WE-02d in the left window it is the same page, as wide as that window");
     // Beside the left pane, at half that width: its words are whole, the caution is under them, and neither is under the cross.
     CHECK(core->ask("size weather 437 323") == "ok");
     QTest::qWait(1000);

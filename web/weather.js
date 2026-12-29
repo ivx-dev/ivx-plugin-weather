@@ -1,7 +1,7 @@
 // The weather's page. Whole, it is Nina Live's weather card (live/, NOTICE), which gets its forecast from this car's plugin and
 // not from her panel. On Home it is one line in the Frame's head, as Live's.
 const get = id => document.getElementById(id)
-const full = ivx.kind === "full"
+const full = ivx.kind !== "card"      // in the middle, or in the left window
 
 const degrees = value => Math.round(value) + " °C"
 const wet = step => step.rain > 0 ? step.rain.toFixed(1) + " mm" : ""

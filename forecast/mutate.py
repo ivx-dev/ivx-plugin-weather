@@ -81,7 +81,7 @@ for name, what, old, new in M:
         sys.exit(f"{what}: {text.count(old)} times in {name}")
     try:
         path.write_text(text.replace(old, new))
-        run = subprocess.run(["scripts/bazel", "test", "--jobs=8", "--test_output=errors", "//forecast:all"],
+        run = subprocess.run(["scripts/bazel", "test", "--jobs=4", "--test_output=errors", "//forecast:all"],
                              cwd=root, capture_output=True, text=True)
     finally:
         path.write_text(text)

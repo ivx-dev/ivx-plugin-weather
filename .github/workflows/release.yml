@@ -45,7 +45,8 @@ jobs:
             env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 sh "dl/$asset" -y -d "$RUNNER_TEMP/sdk-$target" > /dev/null
             rm -f "dl/$asset"
             src/packaging/package.sh "$RUNNER_TEMP/sdk-$target/$setup" "$PWD/src" "$PWD/hmi" "$PWD/build-$target" \
-                "$PLUGIN" "$VERSION" "$arch" "$machine" "$NEEDS" "$PWD/out"
+                "$PLUGIN" "$VERSION" "$arch" "$machine" "$NEEDS" "$PWD/out" \
+                -DIVX_WEATHER_CONTACT=https://github.com/ivx-dev/ivx-plugin-weather --check="$PWD/src/packaging/check-contact.sh"
           done <<'TARGETS'
           emu agl-glibc-x86_64-ivx-sdk-corei7-64-qemux86-64-toolchain-22.0.1.sh b1fe47723dd47607c1cad17ca03b86592c53ad487645fc835aabec1188002d62 environment-setup-corei7-64-agl-linux corei7_64 x86_64
           pi4 agl-glibc-x86_64-ivx-sdk-aarch64-raspberrypi4-64-toolchain-22.0.1.sh b81625bf77e732d504a7632f4699e7ed34107b54b204ff13fb96b7005b844440 environment-setup-aarch64-agl-linux aarch64 aarch64

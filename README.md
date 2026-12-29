@@ -73,6 +73,9 @@ in a checkout of ivx-hmi with `system/ivx_plugin` linked to `plugins/common/syst
 
 A tag `vX.Y.Z`, `plugin.yaml`'s version, makes a GitHub Release with an unsigned package for each machine. By hand, for one machine:
 `packaging/package.sh`. The pins (the SDK's tag and sums, ivx-hmi's commit) are in the workflow; ivx-hmi's is `MODULE.bazel`'s too.
+A release asks MET Norway with this repository's page as its contact (`-DIVX_WEATHER_CONTACT=https://github.com/ivx-dev/ivx-plugin-weather`),
+and `packaging/check-contact.sh` stops a package whose installed weather has none over https: a release would replace a car's
+working weather. `//tests:contact_test` is its test, and checks that the workflow passes both.
 
 ## Licence
 

@@ -6,6 +6,7 @@
 # build (-DNAME=VALUE), and --check=SCRIPT, each run as SCRIPT STAGE on what is installed before it is packed: one that fails
 # stops the package.
 set -eu
+umask 022   # a folder that a group may write is refused by the car
 setup=$1 src=$2 hmi=$3 build=$4 plugin=$5 version=$6 arch=$7 machine=$8 needs=$9
 shift 9
 out=$1
@@ -24,11 +25,20 @@ export SOURCE_DATE_EPOCH
 mkdir -p "$build" "$out"
 # The SDK from a clean environment: no library path, a short PATH.
 in_sdk() { env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" sh -euc '. "$0"; "$@"' "$setup" "$@"; }
-in_sdk cmake -S "$src" -B "$build/b" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DIVX_HMI="$hmi" "$@"
+# No name of a folder of this machine in what is built: a second build elsewhere is the same to the byte.
+sdk=$(dirname "$setup")
+map="-ffile-prefix-map=$build=/build -ffile-prefix-map=$src=/src -ffile-prefix-map=$hmi=/ivx-hmi -ffile-prefix-map=$sdk=/sdk"
+in_sdk sh -euc 'm=$1; shift; CFLAGS="${CFLAGS-} $m" CXXFLAGS="${CXXFLAGS-} $m" exec "$@"' sh "$map" cmake -S "$src" -B "$build/b" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DIVX_HMI="$hmi" "$@"
 in_sdk ninja -C "$build/b" -j4
 rm -rf "$build/stage"
 in_sdk env DESTDIR="$build/stage" cmake --install "$build/b" > /dev/null
 for check in $checks; do "$check" "$build/stage" || { echo "$check refused what was built" >&2; exit 1; }; done
+# The car gets no debug information (it is 15 of 16 MB); who needs it builds the tag again with the same SDK.
+in_sdk sh -euc 'find "$1" -type f | while read -r f; do if readelf -h "$f" > /dev/null 2>&1; then $STRIP --strip-unneeded "$f"; fi; done' sh "$build/stage"
+if grep -r -l -a -F -e "$build" -e "$src" -e "$hmi" -e "$sdk" "$build/stage"; then
+    echo "a folder of this machine is named in what was built" >&2
+    exit 1
+fi
 # Qt is the target's, nothing looks for its libraries elsewhere, and what was built is for this machine.
 grep '^Qt6_DIR:' "$build/b/CMakeCache.txt" | grep -q "/sysroots/$(basename "$setup" | sed 's/^environment-setup-//')/usr/lib/cmake/Qt6$"
 if find "$build/stage" -type f -exec sh -c 'readelf -d "$1" 2>/dev/null | grep -q -E "RPATH|RUNPATH"' sh {} \; -print | grep .; then

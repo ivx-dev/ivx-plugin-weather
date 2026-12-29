@@ -13,7 +13,7 @@ bazel_dep(name = "nlohmann_json", version = "3.12.0.bcr.1")  # reads the JSON of
 bazel_dep(name = "ivx_hmi", version = "0.0.0")
 git_override(
     module_name = "ivx_hmi",
-    commit = "30d36a153a1d03fb1c6d3da981844fdb5d69e11f",
+    commit = "3f457850ffe07b6a9bd177a3d0722d2f7a7b05d3",
     remote = "https://github.com/ivx-dev/ivx-hmi.git",
 )
 
@@ -21,7 +21,7 @@ git_override(
 bazel_dep(name = "screen", version = "0.1.0")
 git_override(
     module_name = "screen",
-    commit = "30d36a153a1d03fb1c6d3da981844fdb5d69e11f",
+    commit = "3f457850ffe07b6a9bd177a3d0722d2f7a7b05d3",
     remote = "https://github.com/ivx-dev/ivx-hmi.git",
     strip_prefix = "plugins/screen",
 )

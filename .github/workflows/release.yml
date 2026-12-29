@@ -14,7 +14,7 @@ env:
   PLUGIN: weather
   NEEDS: ca-certificates                                    # it asks MET Norway over TLS
   IVX_SDK_TAG: lock-dc4026ec1efe                            # a release of ivx-dev/ivx-sdk
-  IVX_HMI_COMMIT: 30d36a153a1d03fb1c6d3da981844fdb5d69e11f  # MODULE.bazel's: ivx-hmi has no tags
+  IVX_HMI_COMMIT: 3f457850ffe07b6a9bd177a3d0722d2f7a7b05d3  # MODULE.bazel's: ivx-hmi has no tags
 jobs:
   release:
     runs-on: ubuntu-24.04

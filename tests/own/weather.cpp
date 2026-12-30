@@ -72,6 +72,8 @@ int main(int argc, char** argv) {
     CHECK(rig.show(weather, "pane") && core->ask("size weather 455 400") == "ok");
     QTest::qWait(1000);
     CHECK(whole() && core->ask("page weather document.documentElement.scrollWidth <= innerWidth") == "true");
+    CHECK(core->ask("page weather " + in.arg(".scroll svg") + ".getBoundingClientRect().top >= 50") == "true");  // under the shell's two buttons: they end 58 below the window's edge, the page begins 8 below it
+    CHECK(core->ask("page weather " + in.arg(".scroll svg") + ".getBoundingClientRect().bottom <= innerHeight") == "true");
     for (const char* mode : {"day", "night"}) {
         CHECK(core->ask(QString("mode ") + mode) == "ok");
         QTest::qWait(500);

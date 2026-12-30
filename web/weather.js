@@ -57,8 +57,10 @@ globalThis.__ninaTransport = {
 // the days leave, but never less than their labels need, nor more than Live's.
 const Live = {PA: 156, PB: 116, PC: 76}, Least = {PA: 66, PB: 60, PC: 24}, Rest = 34 + 6 + 74 + 3 * 6 + 14 + 2     // 6: between the line on top and the graphs
 const low = () => innerHeight < Rest + 150 + 8     // a bench with a mouse has arrows under the card: what is between the graphs gives way, not their last line
+// In the left window the shell's two round buttons reach below the first line: the days begin under them.
+const Down = 14, under = () => innerWidth <= 600 && innerHeight >= 360
 function heights() {
-    const all = of => of.PA + of.PB + of.PC, share = Math.min(1, Math.max(0, (innerHeight - Rest - all(Least)) / (all(Live) - all(Least))))
+    const all = of => of.PA + of.PB + of.PC, share = Math.min(1, Math.max(0, (innerHeight - Rest - (under() ? Down : 0) - all(Least)) / (all(Live) - all(Least))))
     return {GAP: low() ? 5 : 6, ...Object.fromEntries(Object.keys(Live).map(k => [k, Math.round(Least[k] + share * (Live[k] - Least[k]))]))}
 }
 
@@ -142,7 +144,8 @@ async function graph() {
             .now .ic svg { display: block; width: 34px; height: 34px } .now .big { font-size: 30px; line-height: 1 }
             .now .what { white-space: nowrap; overflow: hidden } .now .what :is(b, span) { overflow: hidden; text-overflow: ellipsis } .now .what b { font-size: 14px; line-height: 17px } .now .what span { display: block; line-height: 16px }
             @media (max-height: 299px) { .now { height: 30px } .now .ic svg { width: 30px; height: 30px } .now .big { font-size: 26px } .now .what b { line-height: 16px } .now .what span { line-height: 14px } }
-            @media (max-width: 600px) { .now { padding-right: 56px } .now .big { width: 62px } :host([marked]) .now .what span { visibility: hidden } }`)
+            @media (max-width: 600px) { .now { padding-right: 56px } .now .big { width: 62px } :host([marked]) .now .what span { visibility: hidden } }
+            @media (max-width: 600px) and (min-height: 360px) { .now { margin-bottom: ${6 + Down}px !important } }`)
         card.shadowRoot.adoptedStyleSheets = [...card.shadowRoot.adoptedStyleSheets, both, palette]
         whole(card)
         // Live's writes its labels anew at each step of a finger; here only when the finger is at another hour, for the engine

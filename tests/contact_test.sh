@@ -1,9 +1,9 @@
 #!/bin/sh
-# packaging/check-contact.sh takes an installed tree whose weather has a contact over https, and refuses every other; and the
-# release passes it, with the repository's page as the contact. The trees are as ivx-hmi's plugins/tree.cmake writes them.
-#   tests/contact_test.sh CHECK RELEASE-WORKFLOW
+# packaging/check-contact.sh takes an installed tree whose weather has a contact over https, and refuses every other.
+# The trees are as ivx-hmi's plugins/tree.cmake writes them.
+#   tests/contact_test.sh CHECK
 set -eu
-check=$1 release=$2
+check=$1
 tmp=${TEST_TMPDIR:-$(mktemp -d)}
 failed=0
 tree() {  # NAME ENV-LINES: a stage with the weather's tree file, its env as given
@@ -45,11 +45,4 @@ takes empty 1 "CO-03 an empty contact is refused"
 takes plain 1 "CO-04 a contact over plain http is refused"
 takes bare 1 "CO-05 https:// and nothing after it is refused"
 takes nothing 1 "CO-06 a stage without the weather's tree file is refused"
-# The release gives both: the contact to CMake, and the check to package.sh.
-if grep -q -- '-DIVX_WEATHER_CONTACT=https://github.com/ivx-dev/ivx-plugin-weather' "$release" &&
-   grep -q -- '--check="$PWD/src/packaging/check-contact.sh"' "$release"; then
-    echo "PASS CO-07 the release builds with the repository's page as the contact, and checks it"
-else
-    echo "FAIL CO-07 the release does not pass the contact and the check to package.sh"; failed=1
-fi
 exit $failed

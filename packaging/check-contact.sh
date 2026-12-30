@@ -1,7 +1,7 @@
 #!/bin/sh
 # packaging/check-contact.sh STAGE: what was installed in STAGE tells the weather whom MET Norway can reach (IVX_WEATHER_CONTACT,
-# README.md), as a page or an address over https. Without it the weather asks nobody: a release that replaced a car's working one
-# would leave it without a forecast. The release passes it to package.sh (--check=); tests/contact_test.sh is its test.
+# README.md), as a page or an address over https. Without it the weather asks nobody: a package that replaced a car's working one
+# would leave it without a forecast. It is given to package.sh (--check=); tests/contact_test.sh is its test.
 set -eu
 tree=${1:?which installed tree?}/usr/lib/theia/tree.d/ivx-weather.json
 [ -f "$tree" ] || { echo "no $tree: the supervisor would not start the weather" >&2; exit 1; }

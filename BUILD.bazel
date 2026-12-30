@@ -1,6 +1,6 @@
 load("@ivx_hmi//bazel:plugin.bzl", "plugin_folder")
 
-exports_files([".github/workflows/release.yml", "config/weather.json", "nina/prompt.md", "packaging/check-contact.sh", "plugin.yaml"])
+exports_files(["config/weather.json", "nina/prompt.md", "packaging/check-contact.sh", "plugin.yaml"])
 
 # weather.tar: the folder as it is installed.
 plugin_folder(

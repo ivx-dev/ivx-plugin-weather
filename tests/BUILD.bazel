@@ -36,12 +36,12 @@ sh_test(
     data = ["//:plugin.yaml", "@ivx_hmi//protocol:plugin.schema.json", "@ivx_hmi//tests/protocol:native"],
 )
 
-# The release's contact: packaging/check-contact.sh takes an installed weather that names whom MET Norway can reach over https,
-# and refuses every other; the release gives it the repository's page and runs the check (package.sh --check=).
+# The package's contact: packaging/check-contact.sh takes an installed weather that names whom MET Norway can reach over https,
+# and refuses every other (package.sh --check=).
 sh_test(
     name = "contact_test",
     size = "small",
     srcs = ["contact_test.sh"],
-    args = ["$(rootpath //:packaging/check-contact.sh)", "$(rootpath //:.github/workflows/release.yml)"],
-    data = ["//:.github/workflows/release.yml", "//:packaging/check-contact.sh"],
+    args = ["$(rootpath //:packaging/check-contact.sh)"],
+    data = ["//:packaging/check-contact.sh"],
 )

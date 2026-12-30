@@ -13,7 +13,7 @@ At every query the car's area is taken as it is then. It has no account and need
 | `nina/` | her two tools, reads, and her part of the prompt |
 | `standin/` | a stand-in of MET Norway's service, for the tests and the emulator |
 | `tests/` | its tests in ivx-hmi's rig: the check that every plugin has, its own (`tests/own/`), its looks and its manifest |
-| `packaging/`, `.github/workflows/release.yml` | the package for each machine, made on a tag |
+| `packaging/` | the package for each machine |
 
 ```sh
 scripts/bazel test --lockfile_mode=error //...
@@ -69,13 +69,25 @@ in a checkout of ivx-hmi with `system/ivx_plugin` linked to `plugins/common/syst
 `CMakeLists.txt`, with the target's SDK and a checkout of ivx-hmi at `MODULE.bazel`'s commit: `-DIVX_HMI=<it>`, and
 `-DIVX_WEATHER_CONTACT=…`; `-DIVX_WEATHER_STANDIN=ON` for the emulator's.
 
-## A release
+## Its package
 
-A tag `vX.Y.Z`, `plugin.yaml`'s version, makes a GitHub Release with an unsigned package for each machine. By hand, for one machine:
-`packaging/package.sh`. The pins (the SDK's tag and sums, ivx-hmi's commit) are in the workflow; ivx-hmi's is `MODULE.bazel`'s too.
-A release asks MET Norway with this repository's page as its contact (`-DIVX_WEATHER_CONTACT=https://github.com/ivx-dev/ivx-plugin-weather`),
-and `packaging/check-contact.sh` stops a package whose installed weather has none over https: a release would replace a car's
-working weather. `//tests:contact_test` is its test, and checks that the workflow passes both.
+This repository holds the source. A fleet builds the plugin itself and publishes it to its own depot, the store on its ground station
+from which its cars take plugins: [theia-depot, `docs/depot.md`](https://github.com/perotheia/theia-depot/blob/main/docs/depot.md).
+
+`packaging/package.sh` builds and packs it for one machine, with the [ivx-sdk](https://github.com/ivx-dev/ivx-sdk) that belongs to the
+car's software and a checkout of ivx-hmi at the commit that `MODULE.bazel` names. All folders are whole paths:
+
+```sh
+packaging/package.sh SDK/environment-setup-corei7-64-agl-linux "$PWD" /path/to/ivx-hmi /path/to/build \
+    weather VERSION corei7_64 x86_64 "ca-certificates" /path/to/out \
+    -DIVX_WEATHER_CONTACT=https://YOUR/PAGE --check="$PWD/packaging/check-contact.sh"
+```
+
+That is for the emulator. For the Raspberry Pi 4 it is `environment-setup-aarch64-agl-linux` and `aarch64 aarch64`. `VERSION` is
+`plugin.yaml`'s, and the process says the same. What comes out is not signed: the fleet's release key signs it when it is published.
+
+The contact is a page of yours at which MET Norway can reach you. `packaging/check-contact.sh` stops a package that has none over https: it
+would leave the car without a forecast. `//tests:contact_test` is its test.
 
 ## Licence
 

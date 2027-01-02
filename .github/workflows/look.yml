@@ -1,0 +1,25 @@
+# web/live-look.js is a copy of ivx-hmi's tests/theme/live-look.js. //tests:look_test holds it to the ivx-hmi that this plugin is
+# built with (PIN_IVX_HMI), so it says nothing when ivx-hmi's main goes on: this does, every day and for every change here.
+name: Look
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # as ivx-dev/.github host.yml
+      - name: web/live-look.js is ivx-hmi's of today
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/live-look.js" https://raw.githubusercontent.com/ivx-dev/ivx-hmi/main/tests/theme/live-look.js
+          diff -u web/live-look.js "$RUNNER_TEMP/live-look.js" || {
+            echo "::error file=web/live-look.js::ivx-hmi's tests/theme/live-look.js has changed: copy it here, and move PIN_IVX_HMI to the commit that has it"
+            exit 1
+          }

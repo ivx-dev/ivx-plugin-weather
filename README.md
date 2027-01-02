@@ -40,6 +40,7 @@ its own, with the stand-in of the service: where the car is at each query, what 
 from a checkout of ivx-hmi: `scripts/with-nina weather /path/to/this/folder` there runs `weather_with_nina` and
 `weather_own_with_nina` here. `//tests:look_test` holds its views to the car's palettes (ivx-hmi's tests/theme): no colour
 written but those of `tests/look.allow`, its own pages none, and `web/live-look.js` the same as every plugin's.
+That is ivx-hmi's copy at the pinned commit; `.github/workflows/look.yml` says when ivx-hmi's main has gone on from it.
 `//tests:schema_test`: `plugin.yaml` as ivx-hmi's `protocol/plugin.schema.json` and IVI Core's reader take it.
 
 On every push and pull request GitHub runs `//...` against one commit of ivx-hmi, what Nina reads, and whether the generated files are as made ([the check](.github/workflows/check.yml); each run's summary names what did not run).

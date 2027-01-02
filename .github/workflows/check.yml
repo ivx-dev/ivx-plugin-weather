@@ -1,0 +1,16 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    uses: ivx-dev/ivx-hmi/.github/workflows/plugin.yml@cac147813332f2e9fc5d603cb24692463f94d303  # PIN_IVX_HMI: the check itself, and what the plugin is built with
+    with:
+      plugins: weather
+      skipped: |
+        `//tests:weather_with_nina`, `//tests:weather_own_with_nina`: by hand, as ivx-hmi's own tests with Nina's whole core; here only what she reads is checked
+        `forecast/mutate.py`: by hand, it puts a fault in and builds for each rule

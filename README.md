@@ -42,6 +42,8 @@ from a checkout of ivx-hmi: `scripts/with-nina weather /path/to/this/folder` the
 written but those of `tests/look.allow`, its own pages none, and `web/live-look.js` the same as every plugin's.
 `//tests:schema_test`: `plugin.yaml` as ivx-hmi's `protocol/plugin.schema.json` and IVI Core's reader take it.
 
+On every push and pull request GitHub runs `//...` against one commit of ivx-hmi, what Nina reads, and whether the generated files are as made ([the check](.github/workflows/check.yml); each run's summary names what did not run).
+
 ## Whom it asks
 
 | In the process's environment | |

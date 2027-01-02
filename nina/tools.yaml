@@ -7,14 +7,10 @@ tools:
   - name: weather_now
     request: WeatherNow
     reply: WeatherState
-    description: >-
-      The weather where the car is, now and for the rest of today: the temperature, the sky in words, rain and wind
-      now, and today's low, high and rain. Nothing of tomorrow or later. Only with the phase WEATHER_READY is there any weather in the answer.
+    description: "The weather where the car is, now and for the rest of today: temperature, sky, rain, wind, low and high. Nothing of tomorrow. Only with the phase WEATHER_READY is there any."
     deadline_ms: 1000
   - name: weather_ahead
     request: WeatherAhead
     reply: WeatherForecast
-    description: >-
-      The forecast where the car is: the next steps of some hours each, and up to eight days with low, high, rain and
-      the sky in words; and how many minutes old it is. Only with the phase WEATHER_READY is there any forecast.
+    description: "The forecast where the car is: the next steps of some hours, up to eight days with low, high, rain and sky, and how old it is. Only with the phase WEATHER_READY is there any."
     deadline_ms: 1000

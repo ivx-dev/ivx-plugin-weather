@@ -21,7 +21,7 @@ Name:      ivx-plugin-%{plugin}
 Version:   %{version}
 Release:   r0
 Summary:   The IVX plugin %{plugin}
-License:   Apache-2.0
+License:   Apache-2.0 AND MIT
 # The host's dependency finder names the host's packages: what the car has is said here, by the car's own names.
 AutoReqProv: no
 Provides:  ivx-plugin-%{plugin} = %{version}-r0
